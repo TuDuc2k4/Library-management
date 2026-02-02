@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sửa sách</title>
+    <style>
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto; margin: 24px; background:#0b0f1a; color:#cfe9ff; }
+      label { display:block; margin-top:8px; }
+      input { width:360px; max-width:100%; padding:8px; border-radius:8px; border:1px solid #1f2a44; background:#0e152b; color:#cfe9ff; }
+      .btn { margin-top:12px; border:1px solid #1f2a44; padding:8px 12px; border-radius:8px; background:#121a31; color:#cfe9ff; }
+      .btn:hover { background:#0f1528; }
+      a { color:#7c5cff; text-decoration:none; }
+    </style>
+  </head>
+  <body>
+    <h1>Sửa sách</h1>
+    <form method="post" action="/books/edit/${id}">
+      <label>Tiêu đề</label>
+      <input name="title" value="${title}" required />
+      <label>Tác giả</label>
+      <input name="author" value="${author}" required />
+      <div><button class="btn" type="submit">Cập nhật</button></div>
+    </form>
+    <p><a href="/books">Quay lại danh sách</a></p>
+  </body>
+</html>

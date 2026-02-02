@@ -1,0 +1,12 @@
+# Build output
+/out/
+*.class
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Node leftovers
+node_modules/
+package-lock.json

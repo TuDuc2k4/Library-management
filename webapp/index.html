@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tra cứu Sách - Java (J2EE-like)</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; }
+      h1 { margin-bottom: 8px; }
+      .controls { margin: 12px 0 20px; }
+      button { padding: 8px 12px; border: 1px solid #ccc; background: #f6f6f6; cursor: pointer; }
+      button:hover { background: #eee; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background: #fafafa; }
+      .status { margin-top: 10px; color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Danh sách sách (Java)</h1>
+    <p>API: <code>/api/books</code> trên <code>http://localhost:8080</code></p>
+
+    <div class="controls">
+      <button id="loadBtn">Tải dữ liệu từ API</button>
+    </div>
+
+    <table aria-label="Books table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tên sách</th>
+          <th>Tác giả</th>
+        </tr>
+      </thead>
+      <tbody id="booksBody">
+        <tr><td colspan="3">Chưa có dữ liệu. Nhấn "Tải dữ liệu từ API".</td></tr>
+      </tbody>
+    </table>
+
+    <div class="status" id="status"></div>
+
+    <script>
+      const loadBtn = document.getElementById('loadBtn');
+      const body = document.getElementById('booksBody');
+      const statusEl = document.getElementById('status');
+
+      async function loadBooks() {
+        statusEl.textContent = 'Đang truy vấn...';
+        try {
+          const res = await fetch('/api/books');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error('Phản hồi không hợp lệ');
+
+          if (data.length === 0) {
+            body.innerHTML = '<tr><td colspan="3">Không có sách</td></tr>';
+          } else {
+            body.innerHTML = data.map(b => (
+              `<tr>
+                <td>${b.id}</td>
+                <td>${b.name}</td>
+                <td>${b.author}</td>
+              </tr>`
+            )).join('');
+          }
+          statusEl.textContent = 'Thành công';
+        } catch (err) {
+          statusEl.textContent = 'Lỗi: ' + err.message;
+        }
+      }
+
+      loadBtn.addEventListener('click', loadBooks);
+    </script>
+  </body>
+</html>

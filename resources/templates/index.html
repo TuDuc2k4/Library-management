@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Books Neon</title>
+    <style>
+      :root {
+        --bg: #0b0f1a;
+        --card: #10162a;
+        --neon1: #00ffd5;
+        --neon2: #7c5cff;
+        --neon3: #ff3cac;
+        --text: #cfe9ff;
+        --muted: #93a4bf;
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: radial-gradient(1200px 700px at 10% 10%, #0e1630 0%, var(--bg) 55%, #070b16 100%);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      }
+      .container { max-width: 1080px; margin: 40px auto; padding: 0 20px; }
+      .brand {
+        display: flex; align-items: center; gap: 14px;
+      }
+      .logo {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: linear-gradient(135deg, var(--neon1), var(--neon2));
+        box-shadow: 0 0 20px var(--neon1), 0 0 40px var(--neon2);
+      }
+      h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+      .sub { color: var(--muted); margin-top: 8px; }
+      .toolbar { margin: 22px 0; display: flex; gap: 12px; flex-wrap: wrap; }
+      .neon-btn {
+        border: 1px solid #1f2a44; padding: 10px 14px; border-radius: 10px;
+        color: var(--text); background: linear-gradient(180deg, #121a31, #0f1528);
+        box-shadow: 0 0 16px rgba(124,92,255,0.25);
+        cursor: pointer; transition: transform .08s ease, box-shadow .2s ease;
+      }
+      .neon-btn:hover { transform: translateY(-1px); box-shadow: 0 0 20px var(--neon2); }
+      .search {
+        flex: 1 1 240px; display: flex; align-items: center; gap: 8px;
+        background: #0e152b; border: 1px solid #1f2a44; border-radius: 10px; padding: 8px 12px;
+      }
+      .search input {
+        flex: 1; background: transparent; border: none; outline: none; color: var(--text);
+      }
+      .grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+      }
+      .card {
+        background: linear-gradient(180deg, var(--card), #0c1222);
+        border: 1px solid #1f2a44; border-radius: 16px; padding: 14px 14px 16px;
+        box-shadow: 0 0 12px rgba(0,0,0,0.5), inset 0 0 0 1px #19213a;
+      }
+      .card .title {
+        font-size: 16px; font-weight: 600;
+        text-shadow: 0 0 8px rgba(124,92,255,0.35);
+      }
+      .card .meta { margin-top: 6px; color: var(--muted); font-size: 13px; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin-top: 10px; font-size: 12px; color: #c7fff7;
+        background: rgba(0,255,213,0.08); border: 1px solid rgba(0,255,213,0.25);
+        padding: 6px 10px; border-radius: 999px;
+        box-shadow: 0 0 14px rgba(0,255,213,0.25), inset 0 0 10px rgba(124,92,255,0.15);
+      }
+      .status { margin-top: 14px; color: var(--muted); font-size: 13px; }
+      .footer {
+        margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Neon Books</h1>
+          <div class="sub">API: <code>/api/books</code> — hiện dữ liệu từ controller</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="loadBtn" class="neon-btn">Tải dữ liệu</button>
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.3-4.3m2.3-6.7a7 7 0 11-14 0 7 7 0 0114 0z" stroke="#7c5cff" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="query" placeholder="Tìm theo tiêu đề hoặc tác giả..." />
+        </div>
+        <button id="clearBtn" class="neon-btn">Xóa lọc</button>
+      </div>
+
+      <div id="grid" class="grid"></div>
+      <div id="status" class="status">Chưa tải dữ liệu.</div>
+      <div class="footer">Neon UI • Java HttpServer demo</div>
+    </div>
+
+    <script>
+      const grid = document.getElementById('grid');
+      const statusEl = document.getElementById('status');
+      const queryEl = document.getElementById('query');
+      const loadBtn = document.getElementById('loadBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      let books = [];
+
+      function render(list) {
+        if (!list.length) {
+          grid.innerHTML = '<div class="card"><div class="title">Không có sách</div><div class="meta">Hãy thử thay đổi bộ lọc</div></div>';
+          return;
+        }
+        grid.innerHTML = list.map(b => `
+          <div class="card">
+            <div class="title">${escapeHTML(b.title)}</div>
+            <div class="meta">Tác giả: ${escapeHTML(b.author)}</div>
+            <div class="badge"><span>#: ${b.id}</span><span>•</span><span>JSON</span></div>
+          </div>
+        `).join('');
+      }
+
+      function escapeHTML(s) {
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+      }
+
+      async function load() {
+        statusEl.textContent = 'Đang tải...';
+        try {
+          const res = await fetch('/api/books');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          books = await res.json();
+          statusEl.textContent = 'Đã tải ' + books.length + ' sách';
+          applyFilter();
+        } catch (e) {
+          statusEl.textContent = 'Lỗi: ' + e.message;
+        }
+      }
+
+      function applyFilter() {
+        const q = queryEl.value.trim().toLowerCase();
+        const filtered = !q ? books : books.filter(b =>
+          String(b.title).toLowerCase().includes(q) ||
+          String(b.author).toLowerCase().includes(q)
+        );
+        render(filtered);
+      }
+
+      queryEl.addEventListener('input', applyFilter);
+      clearBtn.addEventListener('click', () => { queryEl.value = ''; applyFilter(); });
+      loadBtn.addEventListener('click', load);
+    </script>
+  </body>
+</html>
